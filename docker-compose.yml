@@ -1,0 +1,50 @@
+name: oil-savings
+
+services:
+  web:
+    build: ./docker/php
+    ports:
+      # Bound to localhost only: these are development credentials.
+      - "127.0.0.1:${APP_PORT:-8080}:80"
+    environment:
+      DB_HOST: db
+      DB_NAME: ${DB_NAME:-oil_savings}
+      DB_USER: ${DB_USER:-app}
+      DB_PASSWORD: ${DB_PASSWORD:-app_dev_password}
+    volumes:
+      - ./public:/var/www/html:ro
+      - ./src:/var/www/src:ro
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: ${DB_NAME:-oil_savings}
+      MYSQL_USER: ${DB_USER:-app}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-app_dev_password}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-root_dev_password}
+    volumes:
+      - db_data:/var/lib/mysql
+      # Runs once, in file name order, when the database volume is empty.
+      - ./database:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      # TCP ping: succeeds only after the init scripts have finished.
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "--silent"]
+      interval: 3s
+      timeout: 5s
+      retries: 40
+
+  phpmyadmin:
+    image: phpmyadmin:5
+    ports:
+      - "127.0.0.1:${PMA_PORT:-8081}:80"
+    environment:
+      PMA_HOST: db
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  db_data:

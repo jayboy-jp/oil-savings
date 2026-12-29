@@ -1,0 +1,12 @@
+.env
+
+# Local notes, not part of the project.
+Info.txt
+
+# Editor, tool and OS files.
+.vscode/
+.idea/
+node_modules/
+*.log
+.DS_Store
+Thumbs.db

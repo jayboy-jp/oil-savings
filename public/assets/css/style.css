@@ -1,0 +1,846 @@
+/* Colours and fonts as used on vito.ag: signature yellow, black, a green call to
+   action and a dark grey footer. Text on the green is black so it stays readable. */
+:root {
+    --yellow: #ffdd00;
+    --black: #111111;
+    --ink: #333333;
+    --muted: #555555;
+    --line: #dddddd;
+    --surface: #ffffff;
+    --page: #f4f4f4;
+    --green: #1dba18;
+    --green-hover: #3fd11b;
+    --footer: #333333;
+    --red: #b3261e;
+    --font: Helvetica, Arial, sans-serif;
+
+    /* Yellow and black by role. The theme switch swaps them; white cards and
+       forms keep dark text in both, so --black is still used directly there. */
+    --brand: var(--yellow);          /* header, login page, form panel, buttons */
+    --brand-hover: #e6c700;
+    --contrast: var(--black);        /* text on --brand, and the opposite panels */
+    --on-contrast: #ffffff;          /* plain text on --contrast */
+    --on-contrast-muted: #bbbbbb;
+    --hover-tint: rgba(0, 0, 0, 0.1);
+    --shadow: rgba(0, 0, 0, 0.85);
+
+    /* "only light": stops a phone's auto-darkening from muddying the colours. */
+    color-scheme: only light;
+}
+
+[data-theme="dark"] {
+    --brand: var(--black);
+    --brand-hover: #333333;
+    --contrast: var(--yellow);
+    --on-contrast: var(--black);
+    --on-contrast-muted: #333333;
+    --hover-tint: rgba(255, 221, 0, 0.18);
+    --shadow: rgba(255, 221, 0, 0.35);
+}
+
+/* Switching theme wipes the new colours down from the top (View Transitions
+   API). Browsers without it change at once. */
+::view-transition-old(root) {
+    animation: none;
+}
+
+::view-transition-new(root) {
+    animation: theme-wipe-down 0.7s ease-in-out forwards;
+}
+
+@keyframes theme-wipe-down {
+    from { clip-path: inset(0 0 100% 0); }
+    to { clip-path: inset(0 0 0 0); }
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: var(--page);
+    color: var(--ink);
+    font: 16px/1.5 var(--font);
+}
+
+a {
+    color: var(--black);
+}
+
+h1, h2, h3 {
+    color: var(--black);
+    line-height: 1.2;
+    margin: 0 0 0.75rem;
+}
+
+h1 { font-size: 1.75rem; }
+h2 { font-size: 1.25rem; }
+h3 { font-size: 1.05rem; }
+
+:focus-visible {
+    outline: 3px solid #1a73e8;
+    outline-offset: 2px;
+}
+
+/* ---------- Header and footer ---------- */
+
+.site-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 2rem;
+    padding: 0.75rem 1.5rem;
+    background: var(--brand);
+    color: var(--contrast);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+.brand {
+    color: var(--contrast);
+    font-size: 1.4rem;
+    font-weight: 800;
+    text-decoration: none;
+}
+
+.brand span {
+    margin-left: 0.15rem;
+    padding: 0 0.35rem;
+    background: var(--contrast);
+    color: var(--brand);
+}
+
+.site-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+}
+
+.site-nav a {
+    padding: 0.35rem 0.8rem;
+    color: var(--contrast);
+    font-weight: 700;
+    font-size: 0.92rem;
+    text-decoration: none;
+}
+
+.site-nav a:hover {
+    background: var(--hover-tint);
+}
+
+.site-nav a[aria-current="page"] {
+    background: var(--contrast);
+    color: var(--brand);
+}
+
+.site-tools {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-left: auto;
+}
+
+.site-user {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.site-user span {
+    overflow-wrap: anywhere;
+}
+
+.site-user .button {
+    white-space: nowrap;
+}
+
+.site-header .button-outline {
+    border-color: var(--contrast);
+    color: var(--contrast);
+}
+
+.site-header .button-outline:hover {
+    background: var(--contrast);
+    color: var(--brand);
+}
+
+.theme-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--contrast);
+    cursor: pointer;
+}
+
+.theme-toggle[hidden] {
+    display: none;
+}
+
+.theme-toggle:hover {
+    opacity: 0.7;
+}
+
+/* Sun in the yellow theme, moon in the black one. */
+.theme-toggle .icon-moon,
+[data-theme="dark"] .theme-toggle .icon-sun {
+    display: none;
+}
+
+[data-theme="dark"] .theme-toggle .icon-moon {
+    display: block;
+}
+
+.container {
+    width: 100%;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 2rem 1.25rem;
+    flex: 1;
+}
+
+.site-footer {
+    padding: 1.25rem;
+    background: var(--footer);
+    color: #ffffff;
+    text-align: center;
+    font-size: 0.85rem;
+}
+
+/* ---------- Buttons ---------- */
+
+.button {
+    display: inline-block;
+    padding: 0.65rem 1.25rem;
+    border: 2px solid var(--black);
+    border-radius: 0;
+    background: var(--brand);
+    color: var(--contrast);
+    font: 700 0.95rem var(--font);
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.button:hover {
+    background: var(--brand-hover);
+}
+
+.button-green {
+    background: var(--green);
+    border-color: var(--green);
+    color: var(--black);
+}
+
+.button-green:hover {
+    background: var(--green-hover);
+    border-color: var(--green-hover);
+}
+
+.button-outline {
+    background: transparent;
+    color: var(--black);
+}
+
+.button-outline:hover {
+    background: var(--contrast);
+    color: var(--brand);
+}
+
+.button-danger {
+    background: transparent;
+    border-color: var(--red);
+    color: var(--red);
+}
+
+.button-danger:hover {
+    background: var(--red);
+    color: #fff;
+}
+
+.button-small {
+    padding: 0.3rem 0.7rem;
+    font-size: 0.85rem;
+}
+
+.button-block {
+    display: block;
+    width: 100%;
+    margin-top: 1.25rem;
+}
+
+/* ---------- Forms ---------- */
+
+label,
+legend {
+    display: block;
+    margin: 1rem 0 0.35rem;
+    font-weight: 700;
+    font-size: 0.9rem;
+}
+
+.optional {
+    font-weight: 400;
+    color: var(--muted);
+}
+
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="number"],
+select {
+    width: 100%;
+    padding: 0.65rem 0.75rem;
+    border: 2px solid var(--black);
+    border-radius: 0;
+    background: var(--surface);
+    color: var(--black);
+    font: 1rem var(--font);
+}
+
+input[aria-invalid="true"] {
+    border-color: var(--red);
+}
+
+.hint {
+    display: block;
+    margin-top: 0.3rem;
+    font-size: 0.8rem;
+}
+
+.password-field {
+    display: flex;
+}
+
+.password-field input {
+    flex: 1;
+    min-width: 0;
+}
+
+.password-toggle {
+    border: 2px solid var(--black);
+    border-left: 0;
+    background: var(--contrast);
+    color: var(--brand);
+    font: 700 0.85rem var(--font);
+    padding: 0 0.9rem;
+    cursor: pointer;
+}
+
+/* ---------- Messages ---------- */
+
+.alert {
+    padding: 0.75rem 1rem;
+    border-left: 5px solid;
+    margin: 0 0 1.25rem;
+}
+
+.alert ul {
+    margin: 0;
+    padding-left: 1.1rem;
+}
+
+.alert-success {
+    background: #e9f8e8;
+    border-color: var(--green);
+}
+
+.alert-error {
+    background: #fdecea;
+    border-color: var(--red);
+}
+
+/* ---------- Login and register ---------- */
+
+body.auth {
+    background: var(--brand);
+}
+
+body.auth .site-header {
+    border-bottom: 3px solid var(--contrast);
+    box-shadow: none;
+}
+
+body.auth .container {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.auth-card {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
+    max-width: 880px;
+    margin: 0 auto;
+    background: var(--surface);
+    border: 3px solid var(--contrast);
+    box-shadow: 10px 10px 0 var(--shadow);
+}
+
+.auth-intro {
+    padding: 2.5rem 2rem;
+    background: var(--contrast);
+    color: var(--on-contrast);
+}
+
+.auth-intro h1 {
+    color: var(--brand);
+    font-size: 2rem;
+}
+
+.eyebrow {
+    margin: 0 0 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+.auth-form {
+    padding: 2.5rem 2rem;
+}
+
+.auth-switch {
+    margin-bottom: 0;
+    text-align: center;
+    font-size: 0.9rem;
+}
+
+/* ---------- Cards, totals, tables ---------- */
+
+.page-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.page-head h1,
+.page-head p {
+    margin: 0;
+}
+
+.page-head > div {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-top: 4px solid var(--brand);
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.stat {
+    container-type: inline-size;
+    padding: 1.25rem;
+    background: var(--contrast);
+    color: var(--on-contrast);
+}
+
+.stat strong {
+    display: block;
+    font-size: 1.75rem;
+    font-size: min(1.75rem, 13cqi);
+    color: var(--brand);
+    overflow-wrap: anywhere;
+}
+
+.stat-primary {
+    background: var(--brand);
+    color: var(--contrast);
+}
+
+.stat-primary strong {
+    color: var(--contrast);
+}
+
+.table-wrap {
+    /* Positioned, so absolutely placed cell content stays inside the scroll box. */
+    position: relative;
+    overflow-x: auto;
+    container-type: inline-size;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+}
+
+th,
+td {
+    padding: 0.65rem 0.75rem;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+    vertical-align: middle;
+}
+
+thead th {
+    background: var(--contrast);
+    color: var(--brand);
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    vertical-align: bottom;
+}
+
+tbody tr:hover {
+    background: #fffbe0;
+}
+
+tbody td:first-child {
+    min-width: 10rem;
+    overflow-wrap: anywhere;
+}
+
+/* "80 L / week" stays on one line. */
+.usage {
+    white-space: nowrap;
+}
+
+.num {
+    text-align: right;
+    white-space: nowrap;
+}
+
+/* Figures stay on one line, but their headings may wrap to save width. */
+thead th.num {
+    white-space: normal;
+}
+
+.actions {
+    display: flex;
+    gap: 0.5rem;
+    justify-content: flex-end;
+}
+
+.actions form {
+    margin: 0;
+}
+
+.empty {
+    text-align: center;
+    padding: 2.5rem 1rem;
+}
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+summary {
+    margin-top: 1.25rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+/* ---------- Calculator ---------- */
+
+.calculator {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    align-items: stretch;
+}
+
+.calculator-inputs {
+    padding: 1.75rem;
+    background: var(--brand);
+    color: var(--contrast);
+    border: 3px solid var(--contrast);
+}
+
+.calculator-inputs input {
+    border-color: var(--contrast);
+}
+
+.calculator-inputs a {
+    color: var(--contrast);
+}
+
+.calculator-inputs label:first-of-type {
+    margin-top: 0;
+}
+
+fieldset {
+    border: 0;
+    padding: 0;
+    margin: 1rem 0 0;
+}
+
+legend {
+    margin-top: 0;
+    padding: 0;
+}
+
+.choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.choice {
+    position: relative;
+    flex: 1 1 140px;
+    margin: 0;
+}
+
+.choice input {
+    position: absolute;
+    opacity: 0;
+}
+
+.choice span {
+    display: block;
+    height: 100%;
+    padding: 0.6rem 0.75rem;
+    border: 2px solid var(--contrast);
+    text-align: center;
+    cursor: pointer;
+}
+
+.choice small {
+    display: block;
+    font-weight: 400;
+}
+
+.choice input:checked + span {
+    background: var(--contrast);
+    color: var(--brand);
+}
+
+.choice input:focus-visible + span {
+    outline: 3px solid #1a73e8;
+    outline-offset: 2px;
+}
+
+.calculator-result {
+    padding: 1.75rem;
+    background: var(--contrast);
+    color: var(--on-contrast);
+}
+
+.calculator-result h2 {
+    color: var(--on-contrast);
+}
+
+.result-money {
+    container-type: inline-size;
+    margin: 0 0 1.25rem;
+    padding: 1rem;
+    background: var(--green);
+    color: var(--black);
+    text-align: center;
+}
+
+.result-money strong {
+    display: block;
+    font-size: 2.25rem;
+    font-size: min(2.25rem, 12cqi);
+    overflow-wrap: anywhere;
+}
+
+.result-list {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.5rem 1rem;
+    margin: 0;
+}
+
+.result-list dt {
+    color: var(--on-contrast-muted);
+}
+
+.result-list dd {
+    margin: 0;
+    text-align: right;
+    font-weight: 700;
+    color: var(--brand);
+}
+
+.result-note {
+    margin: 1.25rem 0 0;
+    font-size: 0.8rem;
+    color: var(--on-contrast-muted);
+}
+
+/* ---------- Product cards ---------- */
+
+.product-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr));
+    gap: 1rem;
+}
+
+.product {
+    background: var(--surface);
+    border: 2px solid var(--black);
+    padding: 1.25rem;
+}
+
+.product .tag {
+    display: inline-block;
+    background: var(--brand);
+    color: var(--contrast);
+    padding: 0 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.product dl {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.25rem 0.75rem;
+    margin: 0.75rem 0 0;
+    font-size: 0.85rem;
+}
+
+.product dt {
+    color: var(--muted);
+}
+
+.product dd {
+    margin: 0;
+}
+
+.percent {
+    display: inline-block;
+    min-width: 4rem;
+    padding: 0.1rem 0.5rem;
+    background: var(--brand);
+    color: var(--contrast);
+    font-weight: 800;
+    text-align: center;
+}
+
+/* Phones: brand and account on one row, with the three links as tabs below. */
+@media (max-width: 640px) {
+    .site-header {
+        gap: 0.6rem;
+        padding: 0.6rem 0.75rem;
+    }
+
+    .site-tools {
+        order: 1;
+    }
+
+    .site-nav {
+        order: 2;
+        flex-wrap: nowrap;
+        width: 100%;
+    }
+
+    .site-nav a {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0.45rem 0.25rem;
+        font-size: 0.8rem;
+        line-height: 1.25;
+        text-align: center;
+    }
+
+    .site-user span {
+        display: none;
+    }
+}
+
+/* When a table no longer fits its box (phones, tablets, narrow windows) each row
+   becomes a card, so no figure is hidden off to the side. */
+@container (max-width: 880px) {
+    .stack thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+
+    .stack,
+    .stack tr,
+    .stack td {
+        display: block;
+    }
+
+    .stack tbody {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(19rem, 100%), 1fr));
+        gap: 1rem;
+    }
+
+    .stack tr {
+        border: 2px solid var(--black);
+    }
+
+    .stack td:first-child {
+        min-width: 0;
+    }
+
+    .stack td[data-label] {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 1rem;
+        text-align: right;
+    }
+
+    .stack td[data-label]::before {
+        content: attr(data-label);
+        color: var(--muted);
+        font-weight: 700;
+        text-align: left;
+        white-space: normal;
+    }
+}
+
+/* High-contrast (forced colours) mode drops backgrounds: mark selections another
+   way, leaving the outline free to show keyboard focus. */
+@media (forced-colors: active) {
+    .choice input:checked + span {
+        border-width: 6px;
+        text-decoration: underline;
+    }
+
+    .site-nav a[aria-current="page"] {
+        text-decoration: underline;
+        text-decoration-thickness: 3px;
+        text-underline-offset: 4px;
+    }
+}
+
+@media (max-width: 760px) {
+    .auth-card,
+    .calculator {
+        grid-template-columns: 1fr;
+    }
+
+    .auth-intro,
+    .auth-form {
+        padding: 1.5rem;
+    }
+}
