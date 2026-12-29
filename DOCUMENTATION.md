@@ -91,18 +91,7 @@ Recorded from the running app with the dummy data. The blue circle is the mouse 
 
 ## Pages and features
 
-```mermaid
-flowchart LR
-    login[Log in] -->|no account yet| register[Register]
-    login --> list[My savings]
-    register --> calc[New calculation]
-    calc -->|save| list
-    list -->|new| calc
-    list -->|edit| edit[Edit calculation]
-    edit -->|save changes| list
-    list -->|delete| list
-    list <--> products["Products and % saved"]
-```
+![Page flow: log in or register, then add, edit and delete calculations from My savings](docs/diagrams/page-flow.png)
 
 | Page | Address | Needs login |
 |---|---|---|
@@ -258,51 +247,7 @@ payback in months    = purchase price ÷ (money saved − filter inserts per yea
 
 Four tables. `calculations` belongs to a user and points to a product type; `products` is a stand-alone reference list.
 
-```mermaid
-erDiagram
-    users ||--o{ calculations : saves
-    product_types ||--o{ calculations : "is used by"
-    users {
-        int id PK
-        varchar name
-        varchar email UK
-        varchar company "optional"
-        varchar password_hash
-        timestamp created_at
-    }
-    product_types {
-        smallint id PK
-        varchar name UK
-        varchar description
-        decimal saving_percent
-        smallint sort_order
-    }
-    calculations {
-        int id PK
-        int user_id FK
-        smallint product_type_id FK
-        varchar label
-        decimal weekly_litres
-        decimal price_per_litre
-        decimal saving_percent "copied when saved"
-        decimal litres_saved
-        decimal money_saved
-        decimal co2_saved_kg
-        decimal device_price "optional"
-        decimal yearly_filter_cost "optional"
-        timestamp created_at
-        timestamp updated_at
-    }
-    products {
-        smallint id PK
-        varchar name UK
-        enum category
-        varchar description
-        smallint filtration_lpm "optional"
-        varchar suits
-        smallint sort_order
-    }
-```
+![Database diagram: users and product_types each have many calculations; products stands alone](docs/diagrams/database.png)
 
 The schema is in [database/01-schema.sql](database/01-schema.sql) and the dummy data in [database/02-seed.sql](database/02-seed.sql). MySQL runs both automatically when the database is first created.
 
